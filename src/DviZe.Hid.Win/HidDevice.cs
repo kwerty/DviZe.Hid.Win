@@ -22,10 +22,13 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
     readonly ILogger logger = loggerFactory.CreateLogger<HidDevice>();
     Task initTask;
     string instanceId;
+    bool hasSigVendorId;
     Win32.HIDD_ATTRIBUTES attributes;
     Win32.HIDP_CAPS capabilities;
 
-    public int VendorId => attributes.VendorID;
+    public int? VendorId => !hasSigVendorId ? attributes.VendorID : null;
+
+    public int? SigVendorId => hasSigVendorId ? attributes.VendorID : null;
 
     public int ProductId => attributes.ProductID;
 
@@ -66,6 +69,7 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
         try
         {
             instanceId = GetInstanceId(devicePath);
+            hasSigVendorId = HasSigVendorId(instanceId);
             InterfaceNumber = GetInterfaceNumber(instanceId);
             PlatformContainerId = GetContainerId(instanceId);
 
@@ -222,6 +226,37 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
         {
             Marshal.FreeHGlobal(bufferPtr);
         }
+    }
+
+    static bool HasSigVendorId(string instanceId)
+    {
+        var nodeResult = Win32.CM_Locate_DevNode(out var nodeHandle, instanceId, Win32.CM_LOCATE_DEVNODE_NORMAL);
+        if (nodeResult != Win32.CR_SUCCESS)
+        {
+            throw Win32Exception.FromError(nameof(Win32.CM_Locate_DevNode), nodeResult);
+        }
+
+        var parentResult = Win32.CM_Get_Parent(out var parentHandle, nodeHandle, 0);
+        if (parentResult != Win32.CR_SUCCESS)
+        {
+            throw Win32Exception.FromError(nameof(Win32.CM_Get_Parent), parentResult);
+        }
+
+        var propKey = Win32.PKEY_DeviceInterface_Bluetooth_VendorIdSource;
+        var bufferSize = sizeof(byte);
+
+        var propResult = Win32.CM_Get_DevNode_Property(parentHandle, ref propKey, out _, out byte vendorIdSource, ref bufferSize, 0);
+        if (propResult == Win32.CR_NO_SUCH_VALUE)
+        {
+            return false; // Not bluetooth, so assumed to be USB-IF.
+        }
+
+        if (propResult != Win32.CR_SUCCESS)
+        {
+            throw Win32Exception.FromError(nameof(Win32.CM_Get_DevNode_Property), propResult);
+        }
+
+        return vendorIdSource == 1; // Bluetooth SIG.
     }
 
     // Gets the USB interface number of a composite USB device (eg.. HID\VID_046D&PID_C343&MI_02&COL01\8&1A2B3C4D&0&0000).

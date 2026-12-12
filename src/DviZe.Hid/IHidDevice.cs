@@ -6,7 +6,9 @@ namespace Kwerty.DviZe.Hid;
 
 public interface IHidDevice
 {
-    int VendorId { get; }
+    int? VendorId { get; }
+
+    int? SigVendorId { get; }
 
     int ProductId { get; }
 

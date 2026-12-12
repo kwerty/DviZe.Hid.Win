@@ -17,6 +17,7 @@ internal static class Win32
     public const uint CM_NOTIFY_ACTION_DEVICEINTERFACEREMOVAL = 1;
     public const int CR_SUCCESS = 0x00000000;
     public const int CR_BUFFER_SMALL = 0x0000001A;
+    public const int CR_NO_SUCH_VALUE = 0x00000025;
 
     [UnmanagedFunctionPointer(CallingConvention.StdCall)]
     public delegate uint CM_NOTIFY_CALLBACK(IntPtr hNotify, IntPtr Context, uint Action, [In] ref byte EventData, int EventDataSize);
@@ -38,6 +39,12 @@ internal static class Win32
 
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
     public static extern int CM_Get_DevNode_Property(uint dnDevInst, [In] ref DEVPROPKEY PropertyKey, out uint PropertyType, IntPtr PropertyBuffer, [In, Out] ref int PropertyBufferSize, uint ulFlags);
+
+    [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
+    public static extern int CM_Get_DevNode_Property(uint dnDevInst, [In] ref DEVPROPKEY PropertyKey, out uint PropertyType, out byte PropertyBuffer, [In, Out] ref int PropertyBufferSize, uint ulFlags);
+
+    [DllImport("cfgmgr32.dll")]
+    public static extern int CM_Get_Parent(out uint pdnDevInst, uint dnDevInst, uint ulFlags);
 
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
     public static extern int CM_Locate_DevNode(out uint pdnDevInst, string pDeviceID, uint ulFlags);
@@ -213,6 +220,12 @@ internal static class Win32
     {
         protected override bool ReleaseHandle() => HidD_FreePreparsedData(handle);
     }
+
+    //
+    // propkey.h
+    //
+
+    public readonly static DEVPROPKEY PKEY_DeviceInterface_Bluetooth_VendorIdSource = new(new Guid(0x2bd67d8b, 0x8beb, 0x48d5, 0x87, 0xe0, 0x6c, 0xda, 0x34, 0x28, 0x04, 0x0a), 6);
 
     //
     // WinBase.h

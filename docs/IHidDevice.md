@@ -8,7 +8,8 @@ Represents a mounted HID device.
 
 | Property                  | Type      | Description
 | :--                       | :--       | :--
-| `VendorId`                | `int`     | Vendor ID.
+| `VendorId`                | `int?`    | USB vendor ID, or `null` where `SigVendorId` is set.
+| `SigVendorId`             | `int?`    | Reported in place of a vendor ID on some bluetooth devices.
 | `ProductId`               | `int`     | Product ID.
 | `InterfaceNumber`         | `int?`    | USB interface number of a composite USB device, or `null`.
 | `VendorName`              | `string`  | Vendor name reported by the device, or `null`.
