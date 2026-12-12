@@ -15,8 +15,8 @@ Represents a mounted HID device.
 | `ProductName`             | `string`  | Product name.
 | `SerialNumber`            | `string`  | Serial number or `null`.
 | `ReleaseNumber`           | `int`     | Device version (typically expressed in BCD format, eg.. `0x0210` for `v2.1.0`).
-| `PlatformDeviceId`        | `string`  | Uniquely identifies the device.
-| `PlatformContainerId`     | `string`  | Used to group multiple HID interfaces that belong to the same physical device.
+| `PlatformDeviceId`        | `string`  | Platform-specific identifier used to uniquely identify the device.
+| `PlatformContainerId`     | `string`  | Platform-specific identifier used to group HID devices belonging to the same physical device.
 | `Usage`                   | `int`     | HID usage.
 | `UsagePage`               | `int`     | HID usage page.
 | `InputReportSize`         | `int`     | Size of input reports in bytes.

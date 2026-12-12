@@ -35,7 +35,8 @@ public interface IHidDevice
     string PlatformDeviceId { get; }
 
     /// <summary>
-    /// A platform-specific identifier used to group multiple HID interfaces that belong to the same physical device.
+    /// A platform-specific identifier used to group HID devices belonging to the same physical device.
+    /// </summary>
     /// <remarks>
     /// Note: This value is not guaranteed to persist across sessions on all operating systems (macOS in particular).
     /// </remarks>
