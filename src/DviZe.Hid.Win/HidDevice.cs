@@ -75,7 +75,7 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
             attributes = GetAttributes(handle.GetFileHandle(ownsHandle: true));
             capabilities = GetCapabilities(handle.GetFileHandle(ownsHandle: true));
 
-            // Devices are inconsistent here. Any error is treated as null.
+            // Devices are inconsistent here. An empty string or error is treated as null.
             VendorName = GetVendorName(handle.GetFileHandle(ownsHandle: true));
             ProductName = GetProductName(handle.GetFileHandle(ownsHandle: true));
             SerialNumber = GetSerialNumber(handle.GetFileHandle(ownsHandle: true));
@@ -331,6 +331,6 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
     {
         var asChars = MemoryMarshal.Cast<byte, char>(bytes);
         var len = asChars.IndexOf(char.MinValue);
-        return new string(asChars[..len]);
+        return len > 0 ? new string(asChars[..len]) : null;
     }
 }
