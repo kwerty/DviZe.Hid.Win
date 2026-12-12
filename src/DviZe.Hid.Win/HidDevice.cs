@@ -81,7 +81,7 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
         }
         catch (Exception ex) when (!Context.StoppingToken.IsCancellationRequested)
         {
-            logger.LogDebug(ex, "{devicePath} initialisation failed.", devicePath);
+            logger.LogDebug(ex, "{devicePath} initialization failed.", devicePath);
             throw;
         }
     }
