@@ -37,10 +37,10 @@ internal static class Win32
     public static extern int CM_Get_Device_Interface_Property(string pszDeviceInterface, [In] ref DEVPROPKEY PropertyKey, out uint PropertyType, IntPtr PropertyBuffer, [In, Out] ref int PropertyBufferSize, uint ulFlags);
 
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
-    public static extern int CM_Get_DevNode_Property(IntPtr dnDevInst, [In] ref DEVPROPKEY PropertyKey, out uint PropertyType, IntPtr PropertyBuffer, [In, Out] ref int PropertyBufferSize, uint ulFlags);
+    public static extern int CM_Get_DevNode_Property(uint dnDevInst, [In] ref DEVPROPKEY PropertyKey, out uint PropertyType, IntPtr PropertyBuffer, [In, Out] ref int PropertyBufferSize, uint ulFlags);
 
     [DllImport("cfgmgr32.dll", CharSet = CharSet.Unicode)]
-    public static extern int CM_Locate_DevNode(out IntPtr pdnDevInst, string pDeviceID, uint ulFlags);
+    public static extern int CM_Locate_DevNode(out uint pdnDevInst, string pDeviceID, uint ulFlags);
 
     // This definition represents a flattened subset of the CM_NOTIFY_FILTER discriminated union,
     // for use when dealing with device interface events (FilterType = CM_NOTIFY_FILTER_TYPE_DEVICEINTERFACE).
