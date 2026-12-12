@@ -18,7 +18,7 @@ public sealed class HidOptions
     {
         get;
         init => field = value ?? throw new ArgumentNullException(nameof(value));
-    } = RetryPolicy.None;
+    } = new(baseDelay: TimeSpan.FromSeconds(5), backoffType: RetryPolicyBackoffType.Exponential, maxDelay: TimeSpan.FromSeconds(30)); // 5s, 10s, 20s, 30s repeating.
 
     public static HidOptions Default { get; } = new();
 }

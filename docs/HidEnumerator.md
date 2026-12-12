@@ -17,7 +17,7 @@ public HidEnumerator(HidOptions options, ILoggerFactory loggerFactory);
 | :--                       | :--                       | :--                               | :--
 | `InstallOnDemand`         | `bool`                    | `true`                            | Set to `false` to manage installation manually via `InstallAsync`.
 | `OnDemandReleasePolicy`   | `OnDemandReleasePolicy`*  | `OnDemandReleasePolicy.Default`*  | Controls the session lifecycle when `InstallOnDemand == true`.
-| `MetaDataRetryPolicy`     | `RetryPolicy`*            | `RetryPolicy.None`*               | Retry policy applied when device initialization fails due to an exclusive access conflict.
+| `MetaDataRetryPolicy`     | `RetryPolicy`*            | _Exponential backoff_             | Retry policy applied when device initialization fails due to an exclusive access conflict.
 
 \* Defined in [DviZe.Common](https://github.com/kwerty/DviZe.Common).
 
