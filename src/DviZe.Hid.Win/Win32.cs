@@ -227,7 +227,6 @@ internal static class Win32
     public const int ERROR_SUCCESS = 0;
     public const int ERROR_ACCESS_DENIED = 5;
     public const int ERROR_SHARING_VIOLATION = 32;
-    public const int ERROR_INVALID_PARAMETER = 87;
     public const int ERROR_DEVICE_NOT_CONNECTED = 1167;
 
     //

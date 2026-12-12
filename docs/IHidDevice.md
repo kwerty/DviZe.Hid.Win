@@ -11,9 +11,9 @@ Represents a mounted HID device.
 | `VendorId`                | `int`     | Vendor ID.
 | `ProductId`               | `int`     | Product ID.
 | `InterfaceNumber`         | `int?`    | Interface number.
-| `VendorName`              | `string`  | Vendor name.
-| `ProductName`             | `string`  | Product name.
-| `SerialNumber`            | `string`  | Serial number or `null`.
+| `VendorName`              | `string`  | Vendor name reported by the device, or `null`.
+| `ProductName`             | `string`  | Product name reported by the device, or `null`.
+| `SerialNumber`            | `string`  | Serial number reported by the device, or `null`.
 | `ReleaseNumber`           | `int`     | Device version (typically expressed in BCD format, eg.. `0x0210` for `v2.1.0`).
 | `PlatformDeviceId`        | `string`  | Platform-specific identifier used to uniquely identify the device.
 | `PlatformContainerId`     | `string`  | Platform-specific identifier used to group HID devices belonging to the same physical device.

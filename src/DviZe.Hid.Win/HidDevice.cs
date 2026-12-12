@@ -71,11 +71,13 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
             using var handle = new HidHandle(this, new HidHandleOptions(HidAccessMode.None), options.MetaDataRetryPolicy, loggerFactory);
             await handle.InitAsync(Context.StoppingToken).ConfigureAwait(false);
 
+            attributes = GetAttributes(handle.GetFileHandle(ownsHandle: true));
+            capabilities = GetCapabilities(handle.GetFileHandle(ownsHandle: true));
+
+            // Devices are inconsistent here. Any error is treated as null.
             VendorName = GetVendorName(handle.GetFileHandle(ownsHandle: true));
             ProductName = GetProductName(handle.GetFileHandle(ownsHandle: true));
             SerialNumber = GetSerialNumber(handle.GetFileHandle(ownsHandle: true));
-            attributes = GetAttributes(handle.GetFileHandle(ownsHandle: true));
-            capabilities = GetCapabilities(handle.GetFileHandle(ownsHandle: true));
 
             session.AddDevice(this);
         }
@@ -255,43 +257,6 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
         }
     }
 
-    static string GetVendorName(SafeFileHandle fileHandle)
-    {
-        var buffer = new byte[HidConstants.StringDescriptorMaxBytes];
-        if (!Win32.HidD_GetManufacturerString(fileHandle, buffer, buffer.Length))
-        {
-            throw Win32Exception.FromLastError(nameof(Win32.HidD_GetManufacturerString));
-        }
-        return GetStringFromNullTerminated(buffer);
-    }
-
-    static string GetProductName(SafeFileHandle fileHandle)
-    {
-        var buffer = new byte[HidConstants.StringDescriptorMaxBytes];
-        if (!Win32.HidD_GetProductString(fileHandle, buffer, buffer.Length))
-        {
-            throw Win32Exception.FromLastError(nameof(Win32.HidD_GetProductString));
-        }
-        return GetStringFromNullTerminated(buffer);
-    }
-
-    static string GetSerialNumber(SafeFileHandle fileHandle)
-    {
-        try
-        {
-            var buffer = new byte[HidConstants.StringDescriptorMaxBytes];
-            if (!Win32.HidD_GetSerialNumberString(fileHandle, buffer, buffer.Length))
-            {
-                throw Win32Exception.FromLastError(nameof(Win32.HidD_GetSerialNumberString));
-            }
-            return GetStringFromNullTerminated(buffer);
-        }   
-        catch (Win32Exception ex) when (ex.NativeErrorCode == Win32.ERROR_INVALID_PARAMETER)
-        {
-            return null;
-        }
-    }
-
     static Win32.HIDD_ATTRIBUTES GetAttributes(SafeFileHandle fileHandle)
     {
         var attribs = new Win32.HIDD_ATTRIBUTES
@@ -322,6 +287,36 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
 
             return capabilities;
         }
+    }
+
+    static string GetVendorName(SafeFileHandle fileHandle)
+    {
+        var buffer = new byte[HidConstants.StringDescriptorMaxBytes];
+        if (!Win32.HidD_GetManufacturerString(fileHandle, buffer, buffer.Length))
+        {
+            return null;
+        }
+        return GetStringFromNullTerminated(buffer);
+    }
+
+    static string GetProductName(SafeFileHandle fileHandle)
+    {
+        var buffer = new byte[HidConstants.StringDescriptorMaxBytes];
+        if (!Win32.HidD_GetProductString(fileHandle, buffer, buffer.Length))
+        {
+            return null;
+        }
+        return GetStringFromNullTerminated(buffer);
+    }
+
+    static string GetSerialNumber(SafeFileHandle fileHandle)
+    {
+        var buffer = new byte[HidConstants.StringDescriptorMaxBytes];
+        if (!Win32.HidD_GetSerialNumberString(fileHandle, buffer, buffer.Length))
+        {
+            return null;
+        }
+        return GetStringFromNullTerminated(buffer);
     }
 
     static string GetStringFromNullTerminated(Span<byte> bytes)
