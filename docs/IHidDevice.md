@@ -10,7 +10,7 @@ Represents a mounted HID device.
 | :--                       | :--       | :--
 | `VendorId`                | `int`     | Vendor ID.
 | `ProductId`               | `int`     | Product ID.
-| `InterfaceNumber`         | `int?`    | Interface number.
+| `InterfaceNumber`         | `int?`    | USB interface number of a composite USB device, or `null`.
 | `VendorName`              | `string`  | Vendor name reported by the device, or `null`.
 | `ProductName`             | `string`  | Product name reported by the device, or `null`.
 | `SerialNumber`            | `string`  | Serial number reported by the device, or `null`.

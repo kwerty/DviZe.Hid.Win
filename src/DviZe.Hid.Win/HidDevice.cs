@@ -5,8 +5,10 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Win32.SafeHandles;
 using System;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,19 +19,17 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
 {
     readonly HidOptions options = options;
     readonly internal string devicePath = devicePath;
-    readonly DevicePathInfo devicePathInfo = new(devicePath);
     readonly ILogger logger = loggerFactory.CreateLogger<HidDevice>();
     Task initTask;
-    string longInstanceId;
-    string containerId;
+    string instanceId;
     Win32.HIDD_ATTRIBUTES attributes;
     Win32.HIDP_CAPS capabilities;
 
-    public int VendorId => devicePathInfo.VendorId;
+    public int VendorId => attributes.VendorID;
 
-    public int ProductId => devicePathInfo.ProductId;
+    public int ProductId => attributes.ProductID;
 
-    public int? InterfaceNumber => devicePathInfo.InterfaceNumber;
+    public int? InterfaceNumber { get; private set; }
 
     public string VendorName { get; private set; }
 
@@ -39,9 +39,9 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
 
     public int ReleaseNumber => attributes.VersionNumber;
 
-    public string PlatformDeviceId => devicePathInfo.InstanceId;
+    public string PlatformDeviceId => instanceId;
 
-    public string PlatformContainerId => containerId;
+    public string PlatformContainerId { get; private set; }
 
     public int Usage => capabilities.Usage;
 
@@ -65,8 +65,9 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
     {
         try
         {
-            longInstanceId = GetLongInstanceId(devicePath);
-            containerId = GetContainerId(longInstanceId);
+            instanceId = GetInstanceId(devicePath);
+            InterfaceNumber = GetInterfaceNumber(instanceId);
+            PlatformContainerId = GetContainerId(instanceId);
 
             using var handle = new HidHandle(this, new HidHandleOptions(HidAccessMode.None), options.MetaDataRetryPolicy, loggerFactory);
             await handle.InitAsync(Context.StoppingToken).ConfigureAwait(false);
@@ -195,7 +196,7 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
 
     internal bool TryStop() => Context.TryStop(); // Called by enumerator.
 
-    static string GetLongInstanceId(string devicePath)
+    static string GetInstanceId(string devicePath)
     {
         var propKey = Win32.DEVPKEY_Device_InstanceId;
         var bufferSize = 0;
@@ -223,9 +224,16 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
         }
     }
 
-    static string GetContainerId(string longInstanceId)
+    // Gets the USB interface number of a composite USB device (eg.. HID\VID_046D&PID_C343&MI_02&COL01\8&1A2B3C4D&0&0000).
+    static int? GetInterfaceNumber(string instanceId)
     {
-        var nodeResult = Win32.CM_Locate_DevNode(out var nodeHandle, longInstanceId, Win32.CM_LOCATE_DEVNODE_NORMAL);
+        var match = Regex.Match(instanceId, @"^HID\\VID_[0-9A-F]{4}&PID_[0-9A-F]{4}&MI_([0-9A-F]{2})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        return match.Success ? int.Parse(match.Groups[1].Value, NumberStyles.HexNumber) : null;
+    }
+
+    static string GetContainerId(string instanceId)
+    {
+        var nodeResult = Win32.CM_Locate_DevNode(out var nodeHandle, instanceId, Win32.CM_LOCATE_DEVNODE_NORMAL);
         if (nodeResult != Win32.CR_SUCCESS)
         {
             throw Win32Exception.FromError(nameof(Win32.CM_Locate_DevNode), nodeResult);
