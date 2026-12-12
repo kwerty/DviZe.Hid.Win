@@ -15,7 +15,7 @@ namespace Kwerty.DviZe.Hid.Win;
 internal sealed class HidEnumeratorSession(HidOptions options, ILoggerFactory loggerFactory) : Worker
 {
     readonly TaskScheduler taskScheduler = new ConcurrentExclusiveSchedulerPair().ExclusiveScheduler;
-    readonly Dictionary<string, HidDevice> deviceWorkers = [];
+    readonly Dictionary<string, HidDevice> deviceWorkers = new(StringComparer.OrdinalIgnoreCase);
     readonly List<HidDevice> devices = [];
     readonly List<HidSubscription> subscriptions = [];
     readonly Runner<HidDevice> deviceRunner = new(loggerFactory);
