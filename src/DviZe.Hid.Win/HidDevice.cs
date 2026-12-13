@@ -248,7 +248,7 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
         var propResult = Win32.CM_Get_DevNode_Property(parentHandle, ref propKey, out _, out byte vendorIdSource, ref bufferSize, 0);
         if (propResult == Win32.CR_NO_SUCH_VALUE)
         {
-            return false; // Not bluetooth, so assumed to be USB-IF.
+            return false; // No vendor ID source, so assumed to be USB-IF.
         }
 
         if (propResult != Win32.CR_SUCCESS)
