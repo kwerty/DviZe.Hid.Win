@@ -170,7 +170,7 @@ internal sealed class HidEnumeratorSession(HidOptions options, ILoggerFactory lo
                 if (subscription.IsEligibleForEvent(HidEventType.DeviceMounted))
                 {
                     _ = Task.CompletedTask.ContinueWith(_ => subscription.callback.Invoke(evt),
-                        CancellationToken.None, TaskContinuationOptions.RunContinuationsAsynchronously, taskScheduler);
+                        CancellationToken.None, TaskContinuationOptions.None, taskScheduler);
                 }
             }
         }
@@ -188,7 +188,7 @@ internal sealed class HidEnumeratorSession(HidOptions options, ILoggerFactory lo
                 if (subscription.IsEligibleForEvent(HidEventType.DeviceDismounted))
                 {
                     _ = Task.CompletedTask.ContinueWith(_ => subscription.callback.Invoke(evt),
-                        CancellationToken.None, TaskContinuationOptions.RunContinuationsAsynchronously, taskScheduler);
+                        CancellationToken.None, TaskContinuationOptions.None, taskScheduler);
                 }
             }
         }
@@ -204,7 +204,7 @@ internal sealed class HidEnumeratorSession(HidOptions options, ILoggerFactory lo
                 {
                     var evt = new HidEvent(device, HidEventType.DeviceMounted);
                     _ = Task.CompletedTask.ContinueWith(_ => subscription.callback.Invoke(evt),
-                        CancellationToken.None, TaskContinuationOptions.RunContinuationsAsynchronously, taskScheduler);
+                        CancellationToken.None, TaskContinuationOptions.None, taskScheduler);
                 }
             }
 
