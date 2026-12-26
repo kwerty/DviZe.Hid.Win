@@ -6,6 +6,12 @@ namespace Kwerty.DviZe.Hid;
 
 public interface IHidDevice
 {
+    /// <summary>
+    /// A unique ID for the device.
+    /// </summary>
+    /// <remarks>Each mount gets a new one.</remarks>
+    int InstanceId { get; }
+
     int? VendorId { get; }
 
     int? SigVendorId { get; }

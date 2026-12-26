@@ -17,14 +17,17 @@ namespace Kwerty.DviZe.Hid.Win;
 internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options, string devicePath, ILoggerFactory loggerFactory)
     : Worker, IHidDevice
 {
+    static int prevInstanceId;
     readonly HidOptions options = options;
     readonly internal string devicePath = devicePath;
     readonly ILogger logger = loggerFactory.CreateLogger<HidDevice>();
     Task initTask;
-    string instanceId;
+    string windowsInstanceId; // Not the same as our InstanceId.
     bool hasSigVendorId;
     Win32.HIDD_ATTRIBUTES attributes;
     Win32.HIDP_CAPS capabilities;
+
+    public int InstanceId { get; private set; }
 
     public int? VendorId => !hasSigVendorId ? attributes.VendorID : null;
 
@@ -42,7 +45,7 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
 
     public int ReleaseNumber => attributes.VersionNumber;
 
-    public string PlatformDeviceId => instanceId;
+    public string PlatformDeviceId => windowsInstanceId;
 
     public string PlatformContainerId { get; private set; }
 
@@ -68,10 +71,11 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
     {
         try
         {
-            instanceId = GetInstanceId(devicePath);
-            hasSigVendorId = HasSigVendorId(instanceId);
-            InterfaceNumber = GetInterfaceNumber(instanceId);
-            PlatformContainerId = GetContainerId(instanceId);
+            InstanceId = Interlocked.Increment(ref prevInstanceId);
+            windowsInstanceId = GetWindowsInstanceId(devicePath);
+            hasSigVendorId = HasSigVendorId(windowsInstanceId);
+            InterfaceNumber = GetInterfaceNumber(windowsInstanceId);
+            PlatformContainerId = GetContainerId(windowsInstanceId);
 
             using var handle = new HidHandle(this, new HidHandleOptions(HidAccessMode.None), options.MetaDataRetryPolicy, loggerFactory);
             await handle.InitAsync(Context.StoppingToken).ConfigureAwait(false);
@@ -200,7 +204,7 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
 
     internal bool TryStop() => Context.TryStop(); // Called by enumerator.
 
-    static string GetInstanceId(string devicePath)
+    static string GetWindowsInstanceId(string devicePath)
     {
         var propKey = Win32.DEVPKEY_Device_InstanceId;
         var bufferSize = 0;
@@ -228,9 +232,9 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
         }
     }
 
-    static bool HasSigVendorId(string instanceId)
+    static bool HasSigVendorId(string windowsInstanceId)
     {
-        var nodeResult = Win32.CM_Locate_DevNode(out var nodeHandle, instanceId, Win32.CM_LOCATE_DEVNODE_NORMAL);
+        var nodeResult = Win32.CM_Locate_DevNode(out var nodeHandle, windowsInstanceId, Win32.CM_LOCATE_DEVNODE_NORMAL);
         if (nodeResult != Win32.CR_SUCCESS)
         {
             throw Win32Exception.FromError(nameof(Win32.CM_Locate_DevNode), nodeResult);
@@ -260,15 +264,15 @@ internal sealed class HidDevice(HidEnumeratorSession session, HidOptions options
     }
 
     // Gets the USB interface number of a composite USB device (eg.. HID\VID_046D&PID_C343&MI_02&COL01\8&1A2B3C4D&0&0000).
-    static int? GetInterfaceNumber(string instanceId)
+    static int? GetInterfaceNumber(string windowsInstanceId)
     {
-        var match = Regex.Match(instanceId, @"^HID\\VID_[0-9A-F]{4}&PID_[0-9A-F]{4}&MI_([0-9A-F]{2})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        var match = Regex.Match(windowsInstanceId, @"^HID\\VID_[0-9A-F]{4}&PID_[0-9A-F]{4}&MI_([0-9A-F]{2})", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         return match.Success ? int.Parse(match.Groups[1].Value, NumberStyles.HexNumber) : null;
     }
 
-    static string GetContainerId(string instanceId)
+    static string GetContainerId(string windowsInstanceId)
     {
-        var nodeResult = Win32.CM_Locate_DevNode(out var nodeHandle, instanceId, Win32.CM_LOCATE_DEVNODE_NORMAL);
+        var nodeResult = Win32.CM_Locate_DevNode(out var nodeHandle, windowsInstanceId, Win32.CM_LOCATE_DEVNODE_NORMAL);
         if (nodeResult != Win32.CR_SUCCESS)
         {
             throw Win32Exception.FromError(nameof(Win32.CM_Locate_DevNode), nodeResult);

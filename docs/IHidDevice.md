@@ -8,6 +8,7 @@ Represents a mounted HID device.
 
 | Property                  | Type      | Description
 | :--                       | :--       | :--
+| `InstanceId`              | `int`     | Unique ID for the device. Each mount gets a new one.
 | `VendorId`                | `int?`    | USB vendor ID, or `null` where `SigVendorId` is set.
 | `SigVendorId`             | `int?`    | Reported in place of a vendor ID on some bluetooth devices.
 | `ProductId`               | `int`     | Product ID.
